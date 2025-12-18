@@ -92,9 +92,8 @@ La joya de la corona de EvaluaTech es su motor de calificación, el **`algoritmo
 
 <div align="center">
 
-**AQUI VA IMAGEN**
+<img width="1899" height="881" alt="image" src="https://github.com/user-attachments/assets/513798c2-b405-4900-9bc8-4caad34b1c88" />
 
-*(Sugerencia: Coloca aquí un GIF o una imagen de alta calidad que muestre el panel de diagnóstico visual del algoritmo mientras procesa una hoja de respuestas).*
 
 </div>
 
