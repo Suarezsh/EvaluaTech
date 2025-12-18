@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EvaluaTech - Sistema de Gestión de Exámenes para Docentes</title>
+    <meta name="description" content="EvaluaTech es una plataforma intuitiva para docentes que simplifica la creación, gestión y administración de exámenes. Crea preguntas, genera PDFs y optimiza la evaluación.">
+    <meta name="keywords" content="EvaluaTech, sistema de exámenes, gestión de exámenes, docentes, plataforma educativa, creación de preguntas, PDFs de exámenes, Perú">
+    <meta name="author" content="EvaluaTech Team">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sfysh.com/"> <!-- Placeholder, replace with actual URL -->
+    <meta property="og:title" content="EvaluaTech - Gestión de Exámenes para Docentes">
+    <meta property="og:description" content="EvaluaTech es una plataforma intuitiva para docentes que simplifica la creación, gestión y administración de exámenes. Crea preguntas, genera PDFs y optimiza la evaluación.">
+    <meta property="og:image" content="https://sfysh.com/og-image.jpg"> <!-- Placeholder, replace with actual image -->
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://sfysh.com/"> <!-- Placeholder, replace with actual URL -->
+    <meta property="twitter:title" content="EvaluaTech - Gestión de Exámenes para Docentes">
+    <meta property="twitter:description" content="EvaluaTech es una plataforma intuitiva para docentes que simplifica la creación, gestión y administración de exámenes. Crea preguntas, genera PDFs y optimiza la evaluación.">
+    <meta property="twitter:image" content="https://sfysh.com/twitter-image.jpg"> <!-- Placeholder, replace with actual image -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Variables de Diseño (Inspirado en sfysh.com) */
+        :root {
+            --color-background-dark: #0A0A0A;
+            --color-text-light: #F5F5F5;
+            --color-text-secondary: #CCCCCC;
+            --color-accent-blue-start: #00C2FF;
+            --color-accent-blue-end: #0076FF;
+            --color-button-hover: #0099FF;
+            --color-border-subtle: #333333;
+            --font-family-heading: 'Archivo', sans-serif; /* Placeholder, will use a generic sans-serif */
+            --font-family-body: 'Inter', sans-serif;   /* Placeholder, will use a generic sans-serif */
+            --max-width-content: 1200px;
+            --padding-section: 80px 20px;
+            --header-height: 75px; /* Define header height as a variable */
+        }
+
+        /* Reset Básico y Estilos Generales */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-body);
+            background-color: var(--color-background-dark);
+            color: var(--color-text-light);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        a {
+            color: var(--color-accent-blue-start);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        a:hover {
+            color: var(--color-button-hover);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-family-heading);
+            color: var(--color-text-light);
+            line-height: 1.2;
+            margin-bottom: 0.5em;
+        }
+
+        h1 { font-size: 3.5em; }
+        h2 { font-size: 2.5em; }
+        h3 { font-size: 1.8em; }
+
+        .container {
+            max-width: var(--max-width-content);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: var(--padding-section);
+            text-align: center;
+        }
+
+        /* Botones */
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            border-radius: 8px;
+            background: linear-gradient(225deg, var(--color-accent-blue-start) 0%, var(--color-accent-blue-end) 100%);
+            color: var(--color-text-light);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: linear-gradient(225deg, var(--color-button-hover) 0%, var(--color-accent-blue-end) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 118, 255, 0.4);
+        }
+
+        /* Header */
+        header {
+            background-color: var(--color-background-dark);
+            padding: 15px 0; /* Slightly reduced padding */
+            border-bottom: 1px solid var(--color-border-subtle);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            height: var(--header-height); /* Explicit height */
+            display: flex; /* Ensure flex context for alignment */
+            align-items: center;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%; /* Ensure container fills header */
+            height: 100%;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--color-text-light);
+            font-family: var(--font-family-heading);
+            z-index: 1001; 
+        }
+
+        .menu-toggle {
+            display: none; 
+            background: none;
+            border: none;
+            color: var(--color-text-light);
+            font-size: 1.8em; /* Slightly larger icon */
+            cursor: pointer;
+            z-index: 1001; 
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            margin: 0; /* Reset margin */
+            padding: 0; /* Reset padding */
+        }
+
+        nav ul li {
+            margin-left: 30px;
+        }
+
+        nav ul li a {
+            color: var(--color-text-light);
+            font-weight: 500;
+            font-size: 1.1em;
+            transition: color 0.3s ease;
+            padding: 5px 0; /* Add padding for click area */
+            display: block; /* Make full area clickable */
+        }
+
+        nav ul li a:hover {
+            color: var(--color-accent-blue-start);
+        }
+
+        /* Responsive Mobile Navigation */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block; /* Show hamburger on mobile */
+                order: 2; /* Place toggle on the right */
+            }
+            .logo {
+                order: 1; /* Place logo on the left */
+            }
+
+            .main-nav ul {
+                display: flex;
+                flex-direction: column;
+                position: fixed;
+                top: 0; 
+                right: 0; /* Position from right */
+                width: 75%; /* Occupy 75% of the screen */
+                max-width: 300px; /* Optional: max width for larger tablets */
+                height: 100%; 
+                background-color: var(--color-background-dark); 
+                padding-top: var(--header-height); /* Push content down from header */
+                transform: translateX(100%); /* Start off-screen to the right */
+                transition: transform 0.3s ease-in-out;
+                align-items: center;
+                justify-content: flex-start; 
+                border-left: 1px solid var(--color-border-subtle); /* Border on the left */
+            }
+
+            .main-nav ul.menu-open {
+                transform: translateX(0%); /* Slide in */
+                box-shadow: -5px 0 15px rgba(0, 0, 0, 0.3); /* Shadow on the left edge */
+            }
+
+            .main-nav ul li {
+                margin: 20px 0; 
+                font-size: 1.3em; /* Slightly smaller for mobile menu items */
+                width: 100%; /* Make list items full width */
+                text-align: center;
+            }
+            .main-nav ul li a {
+                padding: 10px 0;
+            }
+
+            /* Overlay for closing menu */
+            .menu-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5); /* Dark semi-transparent overlay */
+                z-index: 999; /* Below menu, above content */
+                display: none; /* Hidden by default */
+                backdrop-filter: blur(3px); /* Optional: blur effect */
+                -webkit-backdrop-filter: blur(3px); /* For Safari */
+            }
+            .menu-overlay.is-visible {
+                display: block;
+            }
+        }
+        /* End Responsive Mobile Navigation */
+
+        /* Hero Section */
+        #hero {
+            background: linear-gradient(135deg, #1A1A1A 0%, #0A0A0A 100%);
+            padding: 120px 20px; /* Adjusted padding for full height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* Full viewport height */
+            /* Removed position and overflow as they were for wave */
+        }
+
+        
+
+        #hero h1 {
+            font-size: 2.5em; /* Smaller text */
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--color-accent-blue-start), var(--color-accent-blue-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        #hero p {
+            font-size: 1.1em; /* Smaller text */
+            color: var(--color-text-secondary);
+            margin-bottom: 30px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /*
+        .hero-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 180px;
+            fill: var(--color-background-dark);
+            z-index: 0;
+            transition: all 0.3s ease;
+            transform-origin: bottom center;
+            animation: floatWave 6s ease-in-out infinite;
+        }
+        @keyframes floatWave {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-5px) scale(1.01); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+        */
+
+        /* Responsive adjustments for hero */
+        @media (max-width: 768px) {
+            #hero h1 { font-size: 2em; }
+            #hero p { font-size: 1em; }
+            .hero-wave { height: 120px; }
+        }
+
+        @media (max-width: 480px) {
+            #hero h1 { font-size: 1.8em; }
+            .hero-wave { height: 100px; }
+        }
+
+        /* Features Section */
+        #features {
+            background-color: var(--color-background-dark);
+        }
+
+        #features h2 {
+            margin-bottom: 60px;
+            color: var(--color-text-light);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .feature-item {
+            background-color: #1a1a1a;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: left;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--color-border-subtle);
+        }
+
+        .feature-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 118, 255, 0.2);
+        }
+
+        .feature-item i {
+            font-size: 2.5em;
+            color: var(--color-accent-blue-start);
+            margin-bottom: 20px;
+        }
+
+        .feature-item h3 {
+            font-size: 1.5em;
+            color: var(--color-text-light);
+            margin-bottom: 10px;
+        }
+
+        .feature-item p {
+            color: var(--color-text-secondary);
+            font-size: 1em;
+        }
+
+        /* Benefits Section */
+        #benefits {
+            background-color: #111111;
+        }
+
+        #benefits h2 {
+            margin-bottom: 60px;
+            color: var(--color-text-light);
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .benefit-item {
+            background-color: #1a1a1a;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: left;
+            transition: transform 0.3s ease, background-color 0.3s ease;
+        }
+
+        .benefit-item:hover {
+            background-color: #222222;
+            transform: scale(1.02);
+        }
+
+        .benefit-item i {
+            font-size: 2em;
+            color: var(--color-button-hover);
+            margin-bottom: 15px;
+        }
+
+        .benefit-item h3 {
+            font-size: 1.3em;
+            color: var(--color-text-light);
+            margin-bottom: 8px;
+        }
+
+        .benefit-item p {
+            color: var(--color-text-secondary);
+            font-size: 0.95em;
+        }
+
+
+        /* Call to Action Final */
+        #cta-final {
+            background: linear-gradient(45deg, #1A1A1A 0%, #0A0A0A 100%);
+            padding: 100px 20px;
+            border-top: 1px solid var(--color-border-subtle);
+        }
+
+        #cta-final h2 {
+            font-size: 2.8em;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, var(--color-accent-blue-start), var(--color-accent-blue-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        #cta-final p {
+            font-size: 1.2em;
+            color: var(--color-text-secondary);
+            margin-bottom: 40px;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--color-background-dark);
+            color: var(--color-text-secondary);
+            padding: 40px 20px;
+            border-top: 1px solid var(--color-border-subtle);
+            font-size: 0.9em;
+        }
+
+        footer p {
+            margin-bottom: 10px;
+        }
+
+        /* Prevent body scroll when menu is open */
+        body.no-scroll {
+            overflow: hidden;
+        }
+
+        /* Media Queries para Responsividad */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            h2 { font-size: 2em; }
+            h3 { font-size: 1.5em; }
+            #hero h1 { font-size: 2em; } /* Adjusted for new hero text size */
+            #hero p { font-size: 1em; }  /* Adjusted for new hero text size */
+            .hero-wave { height: 120px; }
+            nav ul { flex-direction: column; align-items: center; }
+            nav ul li { margin: 10px 0; }
+            .features-grid, .benefits-grid { grid-template-columns: 1fr; }
+            section { padding: 60px 15px; }
+            .btn { padding: 12px 25px; font-size: 0.9em; }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 2em; }
+            h2 { font-size: 1.8em; }
+            #hero h1 { font-size: 1.8em; } /* Adjusted for new hero text size */
+            #hero p { font-size: 0.9em; }  /* Adjusted for new hero text size */
+            .hero-wave { height: 100px; }
+            header .container { flex-direction: column; }
+            .logo { margin-bottom: 15px; }
+        }
+
+        /* Scroll Reveal Animations */
+        [data-animate="true"] {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        [data-animate="true"].animate-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <header class="fixed-header">
+        <div class="container">
+            <div class="logo">EvaluaTech</div>
+            <button class="menu-toggle" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#hero">Inicio</a></li>
+                    <li><a href="#features">Características</a></li>
+                    <li><a href="#benefits">Beneficios</a></li>
+                    <li><a style="color: red;" href="app/login.php">Acceder</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="hero">
+            <div class="container">
+                <h1>Simplifica la Gestión de Exámenes para Docentes</h1>
+                <p>Una plataforma intuitiva para crear, organizar y administrar exámenes de forma eficiente, liberando tiempo para la enseñanza.</p>
+                <a href="app/login.php" class="btn">Iniciar sesión</a>
+            </div>
+        </section>
+
+        <section id="features" data-animate="true">
+            <div class="container">
+                <h2>Funcionalidades Clave</h2>
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <i class="fas fa-file-alt"></i>
+                        <h3>Creación de Exámenes Personalizados</h3>
+                        <p>Diseña exámenes con títulos, notas mínimas y máximas. Organiza tus preguntas en categorías temáticas para una estructura clara.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-question-circle"></i>
+                        <h3>Gestión Integral de Preguntas y Alternativas</h3>
+                        <p>Añade preguntas de texto o con imágenes. Define hasta 5 alternativas por pregunta y marca fácilmente la respuesta correcta.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-file-pdf"></i>
+                        <h3>Generación de Documentos PDF</h3>
+                        <p>Genera automáticamente hojas de examen listas para imprimir y hojas de respuestas con marcadores para una corrección eficiente.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-user-friends"></i>
+                        <h3>Gestión de Estudiantes</h3>
+                        <p>Administra la información de tus estudiantes y asócialos a los exámenes correspondientes para un seguimiento organizado.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Análisis de Rendimiento</h3>
+                        <p>Obtén reportes y estadísticas sobre el desempeño de tus estudiantes en los exámenes, identificando áreas de mejora.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-lock"></i>
+                        <h3>Acceso Seguro y Personalizado</h3>
+                        <p>Cada docente tiene un acceso restringido y gestiona sus propios exámenes y estudiantes de forma confidencial y segura.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="benefits" data-animate="true">
+            <div class="container">
+                <h2>Ventajas para el Docente</h2>
+                <div class="benefits-grid">
+                    <div class="benefit-item">
+                        <i class="fas fa-clock"></i>
+                        <h3>Ahorra Tiempo</h3>
+                        <p>Automatiza la creación y preparación del material de examen, permitiéndote dedicar más tiempo a la enseñanza.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-sitemap"></i>
+                        <h3>Mejora la Organización</h3>
+                        <p>Mantén todos tus exámenes, categorías y preguntas perfectamente estructurados y accesibles en un solo lugar.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-check-square"></i>
+                        <h3>Facilita la Evaluación</h3>
+                        <p>Prepara exámenes con plantillas de respuestas para una calificación más rápida y precisa.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <i class="fas fa-cogs"></i>
+                        <h3>Flexibilidad y Control</h3>
+                        <p>Adapta tus exámenes a las necesidades específicas de cada curso y grupo de estudiantes con total libertad.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cta-final" data-animate="true">
+            <div class="container">
+                <h2>¿Listo para transformar tu gestión de exámenes?</h2>
+                <p>Únete a los docentes que ya están aprovechando las ventajas de nuestra plataforma intuitiva.</p>
+                <a href="https://wa.me/51963700816?text=Hola!%20Me%20interesa%20EvaluaTech." class="btn">Registrarse / Contactar</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 EvaluaTech. Todos los derechos reservados.</p>
+            <p>Desarrollado con profesionalismo para la comunidad educativa.</p>
+            <div class="footer-links">
+                <a href="https://sfysh.com" target="_blank" rel="noopener noreferrer">Página Oficial SFYSH</a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="menu-overlay"></div> <!-- New overlay for mobile menu -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const animateElements = document.querySelectorAll('[data-animate="true"]');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-visible');
+                    } else {
+                        // Optional: remove class when element leaves viewport
+                        // entry.target.classList.remove('animate-visible');
+                    }
+                });
+            }, {
+                threshold: 0.1 // Trigger when 10% of the element is visible
+            });
+
+            animateElements.forEach(element => {
+                observer.observe(element);
+            });
+
+            // Mobile menu toggle
+            const menuToggle = document.querySelector('.menu-toggle');
+            const mainNavUl = document.querySelector('.main-nav ul');
+            const menuOverlay = document.querySelector('.menu-overlay');
+
+            const toggleMenu = () => {
+                mainNavUl.classList.toggle('menu-open');
+                menuOverlay.classList.toggle('is-visible');
+                document.body.classList.toggle('no-scroll'); // Prevent body scroll when menu is open
+            };
+
+            menuToggle.addEventListener('click', toggleMenu);
+
+            mainNavUl.querySelectorAll('a').forEach(item => {
+                item.addEventListener('click', toggleMenu); // Close menu on item click
+            });
+
+            menuOverlay.addEventListener('click', toggleMenu); // Close menu on overlay click
+        });
+    </script>
+</body>
+</html>

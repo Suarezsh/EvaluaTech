@@ -1,0 +1,162 @@
+CREATE DATABASE sistema_examenes
+DEFAULT CHARACTER SET utf8mb4
+COLLATE utf8mb4_general_ci;
+
+USE sistema_examenes;
+
+-- ================================
+-- 0. TABLA ADMINISTRADOR
+-- ================================
+CREATE TABLE administradores (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    nombre VARCHAR(150),
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ================================
+-- 1. TABLA DE DOCENTES
+-- ================================
+CREATE TABLE docentes (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario VARCHAR(150) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    nombres VARCHAR(150) NOT NULL,
+    apellidos VARCHAR(150) NOT NULL,
+    email VARCHAR(200) NOT NULL UNIQUE,
+
+    fecha_inicio DATE NOT NULL,
+    fecha_caducidad DATE NOT NULL,
+
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ================================
+-- 2. ESTUDIANTES (CADA DOCENTE TIENE SU PROPIO LISTADO)
+-- ================================
+CREATE TABLE estudiantes (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    docente_id BIGINT UNSIGNED NOT NULL,
+
+    codigo CHAR(8) NOT NULL,
+    nombres VARCHAR(150) NOT NULL,
+    apellidos VARCHAR(150) NOT NULL,
+    fecha_nacimiento DATE,
+    sexo ENUM('M','F') NOT NULL,
+    carrera VARCHAR(200),
+
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (docente_id) REFERENCES docentes(id),
+    UNIQUE(docente_id, codigo)
+);
+
+-- ================================
+-- 3. EXÁMENES
+-- ================================
+CREATE TABLE examenes (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    docente_id BIGINT UNSIGNED NOT NULL,
+
+    titulo VARCHAR(255) NOT NULL,
+    nota_minima DECIMAL(5,2) NOT NULL,
+    nota_maxima DECIMAL(5,2) NOT NULL,
+
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (docente_id) REFERENCES docentes(id)
+);
+
+-- ================================
+-- 4. CATEGORÍAS (TEMAS)
+-- ================================
+CREATE TABLE categorias (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    docente_id BIGINT UNSIGNED NOT NULL,
+    examen_id BIGINT UNSIGNED NOT NULL,
+
+    nombre VARCHAR(200) NOT NULL,
+
+    FOREIGN KEY (docente_id) REFERENCES docentes(id),
+    FOREIGN KEY (examen_id) REFERENCES examenes(id)
+);
+
+-- ================================
+-- 5. PREGUNTAS
+-- ================================
+CREATE TABLE preguntas (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    docente_id BIGINT UNSIGNED NOT NULL,
+    categoria_id BIGINT UNSIGNED NOT NULL,
+
+    texto TEXT NOT NULL,
+    imagen MEDIUMBLOB,
+
+    FOREIGN KEY (docente_id) REFERENCES docentes(id),
+    FOREIGN KEY (categoria_id) REFERENCES categorias(id)
+);
+
+-- ================================
+-- 6. ALTERNATIVAS (MÁX 5 POR PREGUNTA)
+-- ================================
+CREATE TABLE alternativas (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    docente_id BIGINT UNSIGNED NOT NULL,
+    pregunta_id BIGINT UNSIGNED NOT NULL,
+
+    letra CHAR(1) NOT NULL,
+    texto TEXT NOT NULL,
+    es_correcta TINYINT(1) DEFAULT 0,
+
+    FOREIGN KEY (docente_id) REFERENCES docentes(id),
+    FOREIGN KEY (pregunta_id) REFERENCES preguntas(id)
+);
+
+-- ================================
+-- 7. EXÁMENES SUBIDOS (PDF O IMAGEN)
+-- ================================
+CREATE TABLE examenes_subidos (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    docente_id BIGINT UNSIGNED NOT NULL,
+    estudiante_id BIGINT UNSIGNED NOT NULL,
+    examen_id BIGINT UNSIGNED NOT NULL,
+
+    archivo LONGBLOB NOT NULL,
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (docente_id) REFERENCES docentes(id),
+    FOREIGN KEY (estudiante_id) REFERENCES estudiantes(id),
+    FOREIGN KEY (examen_id) REFERENCES examenes(id)
+);
+
+-- ================================
+-- 8. RESPUESTAS DETECTADAS
+-- ================================
+CREATE TABLE respuestas (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    docente_id BIGINT UNSIGNED NOT NULL,
+    examen_subido_id BIGINT UNSIGNED NOT NULL,
+    pregunta_id BIGINT UNSIGNED NOT NULL,
+
+    estado ENUM('correcto', 'incorrecto', 'error_marca', 'en_blanco') NOT NULL,
+
+    FOREIGN KEY (docente_id) REFERENCES docentes(id),
+    FOREIGN KEY (examen_subido_id) REFERENCES examenes_subidos(id),
+    FOREIGN KEY (pregunta_id) REFERENCES preguntas(id)
+);
+
+-- ================================
+-- 9. NOTAS FINALES
+-- ================================
+CREATE TABLE notas_finales (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    docente_id BIGINT UNSIGNED NOT NULL,
+    examen_subido_id BIGINT UNSIGNED NOT NULL,
+
+    nota DECIMAL(5,2) NOT NULL,
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (docente_id) REFERENCES docentes(id),
+    FOREIGN KEY (examen_subido_id) REFERENCES examenes_subidos(id)
+);
